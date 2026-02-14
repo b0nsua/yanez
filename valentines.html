@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Be My Valentine? 💜</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #d8b4fe, #c084fc, #a855f7);
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            padding: 60px;
+            border-radius: 30px;
+            width: 650px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.3);
+            position: relative;
+            z-index: 5;
+        }
+
+        h1 {
+            font-size: 40px;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .buttons {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 18px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s ease;
+            font-weight: bold;
+        }
+
+        .yes {
+            background: white;
+            color: #a855f7;
+            box-shadow: 0 5px 20px rgba(255,255,255,0.4);
+        }
+
+        .yes:hover {
+            transform: scale(1.15);
+        }
+
+        .no {
+            background: #4c1d95;
+            color: white;
+            position: absolute;
+        }
+
+        #message {
+            margin-top: 40px;
+            font-size: 18px;
+            color: white;
+            white-space: pre-line;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        #particles {
+            z-index: 0;
+        }
+
+        #confetti {
+            z-index: 10;
+        }
+    </style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+<canvas id="confetti"></canvas>
+
+<div class="container" id="box">
+    <h1>Will You Be My Valentine? 💜✨</h1>
+
+    <div class="buttons">
+        <button class="yes" onclick="sayYes()">YES 💜</button>
+        <button class="no" id="noBtn">NO 😈</button>
+    </div>
+
+    <div id="message"></div>
+
+    <audio id="bgMusic" src="Ibang Planeta.mp3" loop></audio>
+</div>
+
+<script>
+    const noBtn = document.getElementById("noBtn");
+    const box = document.getElementById("box");
+
+    // NO button runs away
+    noBtn.addEventListener("mouseover", function() {
+        const boxRect = box.getBoundingClientRect();
+        const maxX = boxRect.width - noBtn.offsetWidth;
+        const maxY = boxRect.height - noBtn.offsetHeight;
+
+        noBtn.style.left = Math.random() * maxX + "px";
+        noBtn.style.top = Math.random() * maxY + "px";
+    });
+
+    function sayYes() {
+
+        document.getElementById("message").innerHTML = "";
+
+        const music = document.getElementById("bgMusic");
+        music.volume = 0.4;
+        music.play();
+
+        const message =
+        "Dear Bibiten/Pookieten/Chunkyten 💜✨\n\n" +
+        "I want you to know that you have made me very happy over the years and changed my perspective on most things. " +
+        "I will always be grateful that you have chosen me to be your one and only partner.\n\n" +
+        "From the moment we became officially together, my heart was racing nonstop and up until now, it still beats because of the love and care you have given me.\n\n" +
+        "You are my comfort, my happiness, my safe place.\n\n" +
+        "I love you more than words can describe, more than stars in the sky, more than all the chocolates in the world.\n\n" +
+        "Te amo mucho más, pero yo más mi amor. 💜";
+
+        typeWriter(message, 0);
+        startConfetti();
+    }
+
+    // Typing animation
+    function typeWriter(text, index) {
+        if (index < text.length) {
+            document.getElementById("message").innerHTML += text.charAt(index);
+            setTimeout(function() {
+                typeWriter(text, index + 1);
+            }, 35);
+        }
+    }
+
+    // 💜 PARTICLES
+    const particleCanvas = document.getElementById("particles");
+    const pCtx = particleCanvas.getContext("2d");
+
+    particleCanvas.width = window.innerWidth;
+    particleCanvas.height = window.innerHeight;
+
+    let particles = [];
+
+    for (let i = 0; i < 80; i++) {
+        particles.push({
+            x: Math.random() * particleCanvas.width,
+            y: Math.random() * particleCanvas.height,
+            radius: Math.random() * 3 + 2,
+            speedX: (Math.random() - 0.5) * 0.5,
+            speedY: (Math.random() - 0.5) * 0.5
+        });
+    }
+
+    function animateParticles() {
+        pCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+
+        particles.forEach(p => {
+            pCtx.beginPath();
+            pCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            pCtx.fillStyle = "rgba(200,150,255,0.8)";
+            pCtx.shadowBlur = 20;
+            pCtx.shadowColor = "#c084fc";
+            pCtx.fill();
+
+            p.x += p.speedX;
+            p.y += p.speedY;
+
+            if (p.x < 0 || p.x > particleCanvas.width) p.speedX *= -1;
+            if (p.y < 0 || p.y > particleCanvas.height) p.speedY *= -1;
+        });
+
+        requestAnimationFrame(animateParticles);
+    }
+
+    animateParticles();
+
+    // 🎉 CONFETTI
+    const confettiCanvas = document.getElementById("confetti");
+    const ctx = confettiCanvas.getContext("2d");
+
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+
+    let confettiPieces = [];
+
+    function startConfetti() {
+        confettiPieces = [];
+        for (let i = 0; i < 150; i++) {
+            confettiPieces.push({
+                x: Math.random() * confettiCanvas.width,
+                y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+                size: Math.random() * 8 + 4,
+                speed: Math.random() * 3 + 2,
+                color: `hsl(${Math.random() * 50 + 260}, 100%, 70%)`
+            });
+        }
+        animateConfetti();
+    }
+
+    function animateConfetti() {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+        confettiPieces.forEach(p => {
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size);
+            p.y += p.speed;
+            if (p.y > confettiCanvas.height) p.y = -10;
+        });
+
+        requestAnimationFrame(animateConfetti);
+    }
+</script>
+
+</body>
+</html>
